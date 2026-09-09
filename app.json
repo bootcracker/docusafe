@@ -9,7 +9,7 @@
     "splash": {
       "image": "./assets/icons/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#e53e3e"
+      "backgroundColor": "#6A11CB"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -21,7 +21,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/icons/adaptive-icon.png",
-        "backgroundColor": "#e53e3e"
+        "backgroundColor": "#6A11CB"
       },
       "permissions": [
         "android.permission.CAMERA",

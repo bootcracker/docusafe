@@ -14,13 +14,13 @@ import {
   Alert,
 } from "react-native";
 import {
-  FileText,
   Fingerprint,
   Eye,
   EyeOff,
   AlertCircle,
   RefreshCw,
 } from "lucide-react-native";
+import LogoDocuSafe from "../components/logo-docusafe";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {LinearGradient} from "expo-linear-gradient";
 import * as LocalAuthentication from "expo-local-authentication";
@@ -350,7 +350,7 @@ const AuthScreen = () => {
         <ScrollView contentContainerStyle={styles.scrollView}>
           <View style={styles.container}>
             <View style={styles.logoContainer}>
-              <FileText size={36} color="#e53e3e" />
+              <LogoDocuSafe size={36} color="#6A11CB" />
               <Text style={styles.logoText}>DocuSafe</Text>
             </View>
 
