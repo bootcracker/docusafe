@@ -7,3 +7,6 @@ vendor/
 
 # Credenciais OAuth descarregadas do Google Cloud
 client_secret_*.json
+
+# Expo (local)
+.expo/
