@@ -2,11 +2,58 @@
 import "react-native-get-random-values";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {v4 as uuidv4} from "uuid";
+import {conferir, estaProtegido, proteger} from "../utils/segredos";
 
 const PIN_STORAGE_KEY = "user_pins";
-type PinsData = Record<string, string>; // { userId: pin }
+type PinsData = Record<string, any>; // { userId: {val: hash} }
+
+// O DialPad entrega {val}; a app guarda sempre nesse formato, com o valor protegido.
+const textoDoPin = (pin: any): string => String(pin?.val ?? pin ?? "").trim();
+const protegerPin = async (pin: any) => ({val: await proteger(textoDoPin(pin))});
+
+/** Passa o que a 1.0.0 guardou em claro para hash. Pode correr em todas as aberturas da app. */
+export const migrarSegredos = async () => {
+  const usersStr = await AsyncStorage.getItem("users");
+  const users = usersStr ? JSON.parse(usersStr) : [];
+  let mudou = false;
+  for (const u of users) {
+    if (u.password && !estaProtegido(u.password)) {
+      u.password = await proteger(u.password);
+      mudou = true;
+    }
+    if (u.pin?.val && !estaProtegido(u.pin.val)) {
+      u.pin = await protegerPin(u.pin);
+      mudou = true;
+    }
+  }
+  if (mudou) {
+    await AsyncStorage.setItem("users", JSON.stringify(users));
+  }
+
+  const pinsStr = await AsyncStorage.getItem(PIN_STORAGE_KEY);
+  const pins = pinsStr ? JSON.parse(pinsStr) : {};
+  let pinsMudaram = false;
+  for (const id of Object.keys(pins)) {
+    const texto = textoDoPin(pins[id]);
+    if (texto && !estaProtegido(texto)) {
+      pins[id] = await protegerPin(texto);
+      pinsMudaram = true;
+    }
+  }
+  if (pinsMudaram) {
+    await AsyncStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(pins));
+  }
+
+  const sessaoStr = await AsyncStorage.getItem("user");
+  const sessao = sessaoStr ? JSON.parse(sessaoStr) : null;
+  if (sessao && "password" in sessao) {
+    delete sessao.password;
+    await AsyncStorage.setItem("user", JSON.stringify(sessao));
+  }
+};
 
 export const initDatabase = async () => {
+  await migrarSegredos();
   const categories = await getCategories();
   if (categories.length === 0) {
     await createDefaultCategories();
@@ -33,6 +80,7 @@ export const createUser = async (
     return {success: false, error: "Todos os campos são obrigatórios"};
   }
 
+  const senhaProtegida = await proteger(password);
   const usersStr = await AsyncStorage.getItem("users");
   const users = usersStr ? JSON.parse(usersStr) : [];
 
@@ -47,7 +95,7 @@ export const createUser = async (
     id: uuidv4(),
     name: name.trim(),
     email: email.trim().toLowerCase(),
-    password,
+    password: senhaProtegida,
     pin: "",
     location: location?.trim() ?? "",
     phone: phone?.trim() ?? "",
@@ -73,6 +121,15 @@ export const updateUser = async (
 ) => {
   if (!id) {
     return {success: false, error: "ID do usuário é obrigatório"};
+  }
+
+  // Antes de ler os utilizadores: o hash demora e ninguem deve escrever por cima de uma lista velha.
+  const alteracoes: any = {...updatedData};
+  if (updatedData.password) {
+    alteracoes.password = await proteger(updatedData.password);
+  }
+  if (updatedData.pin) {
+    alteracoes.pin = await protegerPin(updatedData.pin);
   }
 
   const usersStr = await AsyncStorage.getItem("users");
@@ -101,7 +158,7 @@ export const updateUser = async (
   // Atualiza apenas os campos fornecidos
   users[index] = {
     ...users[index],
-    ...updatedData,
+    ...alteracoes,
     email: updatedData.email?.toLowerCase() || users[index].email,
     name: updatedData.name?.trim() || users[index].name,
   };
@@ -122,7 +179,7 @@ export const authenticateUser = async (email: string, password: string) => {
   const user = users.find((u: any) => u.email === email.trim().toLowerCase());
 
   if (!user) return {success: false, error: "Usuário não encontrado"};
-  if (user.password !== password)
+  if (!(await conferir(password, user.password)))
     return {success: false, error: "Senha incorreta"};
 
   return {success: true, user};
@@ -136,12 +193,13 @@ export const authenticateUserPin = async (pin: string) => {
   const usersStr = await AsyncStorage.getItem("users");
   const users = usersStr ? JSON.parse(usersStr) : [];
 
-  console.log("SSSS", users);
+  for (const user of users) {
+    if (await conferir(textoDoPin(pin), user.pin?.val)) {
+      return {success: true, user};
+    }
+  }
 
-  const user = users.find((u: any) => u.pin?.val === pin.trim());
-
-  if (!user) return {success: false, error: "Usuário não encontrado"};
-  return {success: true, user};
+  return {success: false, error: "Usuário não encontrado"};
 };
 
 export const listAllUsers = async () => {
@@ -390,6 +448,7 @@ export const createDefaultCategories = async (userId?: string) => {
 export const createPin = async (userId: string, pin: string): Promise<void> => {
   if (!userId || !pin) throw new Error("userId e pin são obrigatórios");
 
+  const pinProtegido = await protegerPin(pin);
   const pinsStr = await AsyncStorage.getItem(PIN_STORAGE_KEY);
   const pins: PinsData = pinsStr ? JSON.parse(pinsStr) : {};
 
@@ -399,7 +458,7 @@ export const createPin = async (userId: string, pin: string): Promise<void> => {
     );
   }
 
-  pins[userId] = pin;
+  pins[userId] = pinProtegido;
   await AsyncStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(pins));
   return true;
 };
@@ -410,6 +469,7 @@ export const updatePin = async (
 ): Promise<void> => {
   if (!userId || !newPin) throw new Error("userId e newPin são obrigatórios");
 
+  const pinProtegido = await protegerPin(newPin);
   const pinsStr = await AsyncStorage.getItem(PIN_STORAGE_KEY);
   const pins: PinsData = pinsStr ? JSON.parse(pinsStr) : {};
 
@@ -419,7 +479,7 @@ export const updatePin = async (
     );
   }
 
-  pins[userId] = newPin;
+  pins[userId] = pinProtegido;
   await AsyncStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(pins));
   return true;
 };

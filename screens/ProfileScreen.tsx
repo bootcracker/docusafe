@@ -31,7 +31,7 @@ import {
 import {LinearGradient} from "expo-linear-gradient";
 import {useEffect, useRef, useState} from "react";
 import {useAuth} from "../context/AuthContext";
-import {getPin, updateUser} from "../database/database";
+import {authenticateUser, getPin, updateUser} from "../database/database";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   clearCache,
@@ -107,7 +107,11 @@ const ProfileScreen = () => {
     const user = await AsyncStorage.getItem("user");
     const userData = JSON.parse(user);
 
-    if (userData?.password != passwordData.currentPassword) {
+    const senhaActual = await authenticateUser(
+      userData?.email,
+      passwordData.currentPassword
+    );
+    if (!senhaActual.success) {
       Alert.alert("Erro", "A senha actual é inválida!");
       return;
     }

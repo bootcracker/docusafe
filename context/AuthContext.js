@@ -62,7 +62,6 @@ export const AuthProvider = ({children}) => {
       const userData = await AsyncStorage.getItem("user");
       if (userData) {
         const parsedUser = JSON.parse(userData);
-        console.log("👤 Usuário encontrado no AsyncStorage:", parsedUser);
         setUser(parsedUser);
         setIsAuthenticated(true);
       } else {
@@ -77,10 +76,7 @@ export const AuthProvider = ({children}) => {
 
   const loginWithPin = async (pin) => {
     try {
-      console.log("🔐 Tentando login no contexto:", {pin, password: "***"});
-
       const result = await authenticateUserPin(pin);
-      console.log("✅ Resultado da autenticação no contexto:", result);
 
       if (result.success && result.user) {
         const userData = {
@@ -88,14 +84,12 @@ export const AuthProvider = ({children}) => {
           name: result.user.name,
           email: result.user.email,
           phone: result.user.phone,
-          password: result.user.password,
           location: result.user.location,
         };
 
         await AsyncStorage.setItem("user", JSON.stringify(userData));
         setUser(userData);
         setIsAuthenticated(true);
-        console.log("✅ Login realizado com sucesso:", userData);
         return {success: true};
       } else {
         console.log("❌ Falha na autenticação:", result.error);
@@ -109,10 +103,7 @@ export const AuthProvider = ({children}) => {
 
   const login = async (email, password) => {
     try {
-      console.log("🔐 Tentando login no contexto:", {email, password: "***"});
-
       const result = await authenticateUser(email, password);
-      console.log("✅ Resultado da autenticação no contexto:", result);
 
       if (result.success && result.user) {
         const userData = {
@@ -120,14 +111,12 @@ export const AuthProvider = ({children}) => {
           name: result.user.name,
           email: result.user.email,
           phone: result.user.phone,
-          password: result.user.password,
           location: result.user.location,
         };
 
         await AsyncStorage.setItem("user", JSON.stringify(userData));
         setUser(userData);
         setIsAuthenticated(true);
-        console.log("✅ Login realizado com sucesso:", userData);
         return {success: true};
       } else {
         console.log("❌ Falha na autenticação:", result.error);
