@@ -364,6 +364,7 @@ export const updateDocument = async (
     destinationPath: string;
     category_id: string;
     metadata: string;
+    description: string;
   }>
 ) => {
   try {
@@ -400,7 +401,8 @@ export const searchDocuments = async (query: string, userId: string) => {
     const normalizedQuery = query.trim().toLowerCase();
 
     const results = documents.filter((doc: any) => {
-      const title = (doc.title || "").toLowerCase();
+      // Os documentos guardam o nome em `filename`; `title` fica para os antigos.
+      const title = (doc.filename || doc.title || "").toLowerCase();
       const description = (doc.description || "").toLowerCase();
       const matchesQuery =
         title.includes(normalizedQuery) ||

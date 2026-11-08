@@ -91,7 +91,7 @@ const DocumentDetailScreen = ({navigation, route}) => {
       // Manter os valores originais para campos que não estamos editando
       const result = await updateDocument(documentData.id, {
         filename: editTitle,
-        path: editDescription,
+        description: editDescription,
         destinationPath: documentData.destinationPath,
         category_id: documentData.category_id,
         metadata: documentData.metadata ?? null,
@@ -403,7 +403,9 @@ const DocumentDetailScreen = ({navigation, route}) => {
             </Text>
             <Text style={styles.infoText}>
               Última atualização:{" "}
-              {new Date(documentData.updated_at).toLocaleDateString()}
+              {new Date(
+                documentData.updated_at || documentData.created_at
+              ).toLocaleDateString()}
             </Text>
             {documentData.metadata && (
               <Text style={styles.infoText}>

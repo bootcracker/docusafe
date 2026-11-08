@@ -17,7 +17,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "ao.mayongi.docusafe",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -38,7 +38,7 @@
         "android.permission.ACCESS_MEDIA_LOCATION"
       ],
       "package": "ao.mayongi.docusafe",
-      "versionCode": 2,
+      "versionCode": 3,
       "edgeToEdgeEnabled": true
     },
     "web": {
