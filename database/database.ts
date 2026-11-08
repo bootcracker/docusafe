@@ -68,6 +68,39 @@ export const resetDatabase = async () => {
 
 // ========== USUÁRIO ==========
 
+/**
+ * Apaga o perfil e tudo o que e dele neste telemovel: a conta, os documentos, as categorias que criou,
+ * o PIN e a sessao. As categorias comuns (sem dono) ficam. Os ficheiros apaga-os quem chama.
+ */
+export const apagarPerfil = async (userId: string) => {
+  if (!userId) {
+    return {success: false, error: "Perfil desconhecido"};
+  }
+  const ler = async (chave: string, vazio: any) => {
+    const texto = await AsyncStorage.getItem(chave);
+    return texto ? JSON.parse(texto) : vazio;
+  };
+
+  const users = await ler("users", []);
+  await AsyncStorage.setItem("users", JSON.stringify(users.filter((u: any) => u.id !== userId)));
+
+  const documents = await ler("documents", []);
+  await AsyncStorage.setItem("documents", JSON.stringify(documents.filter((d: any) => d.user_id !== userId)));
+
+  const categories = await ler("categories", []);
+  await AsyncStorage.setItem("categories", JSON.stringify(categories.filter((c: any) => c.user_id !== userId)));
+
+  const pins = await ler(PIN_STORAGE_KEY, {});
+  delete pins[userId];
+  await AsyncStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(pins));
+
+  const sessao = await ler("user", null);
+  if (sessao?.id === userId) {
+    await AsyncStorage.removeItem("user");
+  }
+  return {success: true};
+};
+
 export const createUser = async (
   name: string,
   email: string,

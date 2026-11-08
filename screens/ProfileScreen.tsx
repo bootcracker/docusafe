@@ -16,7 +16,7 @@ import {
   Lock,
   Shield,
   Inbox,
-  List,
+  Trash2,
   HelpCircle,
   LogOut,
   ChevronRight,
@@ -31,7 +31,9 @@ import {
 import {LinearGradient} from "expo-linear-gradient";
 import {useEffect, useRef, useState} from "react";
 import {useAuth} from "../context/AuthContext";
-import {authenticateUser, getPin, updateUser} from "../database/database";
+import {apagarPerfil, authenticateUser, getPin, updateUser} from "../database/database";
+import * as FileSystem from "expo-file-system";
+import * as SecureStore from "expo-secure-store";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   clearCache,
@@ -41,7 +43,6 @@ import {
   openLink,
 } from "../utils/helpers";
 import {useNavigation} from "@react-navigation/native";
-import {useGoogleDriveAuth} from "../utils/sync-out-data";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -187,17 +188,45 @@ const ProfileScreen = () => {
     );
   };
 
-  const handleCloudIntegration = () => {
-    Alert.alert("Integração com Nuvem", "Escolha o serviço de nuvem:", [
-      {text: "Cancelar", style: "cancel"},
-      {
-        text: "Google Drive",
-        onPress: () => {
-          //navigation.navigate("DriveIntergration");
-          Alert.alert("Google Drive", "Integração em desenvolvimento");
+  // Apagar o perfil: a conta e os documentos so existem neste telemovel, por isso apaga-se tudo aqui.
+  const apagarTudo = async () => {
+    try {
+      const id = user?.id;
+      const resultado = await apagarPerfil(id);
+      if (!resultado.success) {
+        Alert.alert("Erro", resultado.error || "Não foi possível apagar o perfil.");
+        return;
+      }
+      await FileSystem.deleteAsync(`${FileSystem.documentDirectory}documents/user_${id}/`, {idempotent: true});
+      const bio = await SecureStore.getItemAsync("biometric_credentials");
+      if (bio && JSON.parse(bio)?.email?.toLowerCase() === user?.email?.toLowerCase()) {
+        await SecureStore.deleteItemAsync("biometric_credentials");
+      }
+      Alert.alert("Perfil apagado", "O seu perfil e todos os seus documentos foram apagados deste telemóvel.");
+      logout();
+    } catch (error) {
+      console.error("Erro ao apagar o perfil:", error);
+      Alert.alert("Erro", "Não foi possível apagar o perfil.");
+    }
+  };
+
+  const handleApagarPerfil = () => {
+    Alert.alert(
+      "Apagar perfil e dados",
+      "Vai apagar o seu perfil e todos os documentos guardados no DocuSafe neste telemóvel. Não é possível desfazer.",
+      [
+        {text: "Cancelar", style: "cancel"},
+        {
+          text: "Continuar",
+          style: "destructive",
+          onPress: () =>
+            Alert.alert("Tem a certeza?", "Os documentos apagados não podem ser recuperados.", [
+              {text: "Cancelar", style: "cancel"},
+              {text: "Apagar tudo", style: "destructive", onPress: apagarTudo},
+            ]),
         },
-      },
-    ]);
+      ]
+    );
   };
   // Sobre
   const handleHelp = () => {
@@ -210,11 +239,6 @@ const ProfileScreen = () => {
       {
         text: "LIGAR",
         onPress: () => makeCall("+244929078409"),
-      },
-      {
-        text: "Tutorial",
-        onPress: () =>
-          Alert.alert("Tutorial", "Tutorial do aplicativo em desenvolvimento"),
       },
     ]);
   };
@@ -357,17 +381,16 @@ const ProfileScreen = () => {
             <ChevronRight size={20} color="#888" />
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.option}
-            onPress={handleCloudIntegration}
-          >
+          <TouchableOpacity style={styles.option} onPress={handleApagarPerfil}>
             <View style={styles.optionLeft}>
               <View style={styles.optionIcon}>
-                <List size={20} color="#9c27b0" />
+                <Trash2 size={20} color="#e53e3e" />
               </View>
               <View>
-                <Text style={styles.optionTitle}>Integração com Nuvem</Text>
-                <Text style={styles.optionSubtitle}>Google Drive, Dropbox</Text>
+                <Text style={styles.optionTitle}>Apagar perfil e dados</Text>
+                <Text style={styles.optionSubtitle}>
+                  Apaga o perfil e os documentos deste telemóvel
+                </Text>
               </View>
             </View>
             <ChevronRight size={20} color="#888" />
