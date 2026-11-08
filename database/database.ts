@@ -3,6 +3,7 @@ import "react-native-get-random-values";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {v4 as uuidv4} from "uuid";
 import {conferir, estaProtegido, proteger} from "../utils/segredos";
+import {caminhoActual} from "../utils/caminhos";
 
 const PIN_STORAGE_KEY = "user_pins";
 type PinsData = Record<string, any>; // { userId: {val: hash} }
@@ -64,6 +65,24 @@ export const initDatabase = async () => {
 export const resetDatabase = async () => {
   await AsyncStorage.clear();
   await initDatabase();
+};
+
+// ========== CAMINHOS DOS FICHEIROS ==========
+// A App define a pasta Documents actual ao arrancar (FileSystem.documentDirectory).
+let pastaDocumentos: string | null = null;
+export const definirPastaDocumentos = (pasta: string | null | undefined) => {
+  pastaDocumentos = pasta ?? null;
+};
+
+// Lê os documentos com os caminhos dos ficheiros apontados para a pasta actual (ver utils/caminhos.ts).
+const lerDocumentos = async (): Promise<any[]> => {
+  const documentsStr = await AsyncStorage.getItem("documents");
+  const documents = documentsStr ? JSON.parse(documentsStr) : [];
+  return documents.map((doc: any) => ({
+    ...doc,
+    destinationPath: caminhoActual(doc.destinationPath, pastaDocumentos),
+    ...(doc.image_uri ? {image_uri: caminhoActual(doc.image_uri, pastaDocumentos)} : {}),
+  }));
 };
 
 // ========== USUÁRIO ==========
@@ -265,8 +284,7 @@ export const getDocumentsByCategory = async (
   categoryId: string
 ): Promise<any[]> => {
   try {
-    const documentsStr = await AsyncStorage.getItem("documents");
-    const documents = documentsStr ? JSON.parse(documentsStr) : [];
+    const documents = await lerDocumentos();
 
     // Filtra documentos que pertencem ao usuário e à categoria passada
     const filtered = documents.filter(
@@ -289,8 +307,7 @@ export const createDocument = async (
   metadata: string
 ) => {
   try {
-    const documentsStr = await AsyncStorage.getItem("documents");
-    const documents = documentsStr ? JSON.parse(documentsStr) : [];
+    const documents = await lerDocumentos();
 
     const newDocument = {
       id: uuidv4(),
@@ -316,8 +333,7 @@ export const createDocument = async (
 
 export const deleteDocument = async (documentId: string) => {
   try {
-    const documentsStr = await AsyncStorage.getItem("documents");
-    const documents = documentsStr ? JSON.parse(documentsStr) : [];
+    const documents = await lerDocumentos();
 
     const filteredDocuments = documents.filter(
       (doc: any) => doc.id !== documentId
@@ -334,8 +350,7 @@ export const deleteDocument = async (documentId: string) => {
 
 export const getDocuments = async () => {
   try {
-    const documentsStr = await AsyncStorage.getItem("documents");
-    const documents = documentsStr ? JSON.parse(documentsStr) : [];
+    const documents = await lerDocumentos();
     return documents;
   } catch (error) {
     console.error("Erro ao carregar documentos:", error);
@@ -345,8 +360,7 @@ export const getDocuments = async () => {
 
 export const getDocumentById = async (documentId: string) => {
   try {
-    const documentsStr = await AsyncStorage.getItem("documents");
-    const documents = documentsStr ? JSON.parse(documentsStr) : [];
+    const documents = await lerDocumentos();
 
     const document = documents.find((doc: any) => doc.id === documentId);
     return document || null;
@@ -368,8 +382,7 @@ export const updateDocument = async (
   }>
 ) => {
   try {
-    const documentsStr = await AsyncStorage.getItem("documents");
-    const documents = documentsStr ? JSON.parse(documentsStr) : [];
+    const documents = await lerDocumentos();
 
     const index = documents.findIndex((doc: any) => doc.id === documentId);
     if (index === -1) {
@@ -395,8 +408,7 @@ export const searchDocuments = async (query: string, userId: string) => {
   if (!query) return [];
 
   try {
-    const documentsStr = await AsyncStorage.getItem("documents");
-    const documents = documentsStr ? JSON.parse(documentsStr) : [];
+    const documents = await lerDocumentos();
 
     const normalizedQuery = query.trim().toLowerCase();
 

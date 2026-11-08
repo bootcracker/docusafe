@@ -12,7 +12,11 @@ import {Home, Camera, Folder, User} from "lucide-react-native";
 import {AuthProvider, useAuth} from "./context/AuthContext";
 
 // Database
-import {getPin, initDatabase, resetDatabase} from "./database/database";
+import * as FileSystem from "expo-file-system";
+import {definirPastaDocumentos, getPin, initDatabase, resetDatabase} from "./database/database";
+
+// Antes de qualquer ecrã ler documentos: os caminhos guardados passam a apontar para a pasta actual da app.
+definirPastaDocumentos(FileSystem.documentDirectory);
 
 // Fonts
 import {useFonts} from "./hooks/useFonts";
