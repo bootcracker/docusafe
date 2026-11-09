@@ -10,6 +10,7 @@ import {
   Alert,
   TextInput,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
 import {
@@ -163,6 +164,50 @@ const DocumentDetailScreen = ({navigation, route}) => {
   const handleExport = async () => {
     try {
       setIsProcessing(true);
+
+      // Android: guardar numa pasta escolhida pelo utilizador (Storage Access Framework).
+      // Não precisa de acesso às fotos e vídeos (a Google Play só o aceita em apps de galeria).
+      if (Platform.OS === "android") {
+        if (!documentData.destinationPath) {
+          Alert.alert("Erro", "Não há arquivo para exportar");
+          return;
+        }
+        const SAF = FileSystem.StorageAccessFramework;
+        const pasta = await SAF.requestDirectoryPermissionsAsync();
+        if (!pasta.granted) return;
+        const nomeFicheiro =
+          documentData.destinationPath.split("/").pop() || "documento";
+        const ponto = nomeFicheiro.lastIndexOf(".");
+        const extensao = ponto > 0 ? nomeFicheiro.slice(ponto + 1).toLowerCase() : "";
+        const base = (documentData.filename || nomeFicheiro).replace(/\.[^.]+$/, "");
+        const tipos: Record<string, string> = {
+          pdf: "application/pdf",
+          jpg: "image/jpeg",
+          jpeg: "image/jpeg",
+          png: "image/png",
+          heic: "image/heic",
+          webp: "image/webp",
+          doc: "application/msword",
+          docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          xls: "application/vnd.ms-excel",
+          xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          txt: "text/plain",
+        };
+        const destino = await SAF.createFileAsync(
+          pasta.directoryUri,
+          base,
+          tipos[extensao] || "application/octet-stream"
+        );
+        const conteudo = await FileSystem.readAsStringAsync(
+          documentData.destinationPath,
+          {encoding: FileSystem.EncodingType.Base64}
+        );
+        await FileSystem.writeAsStringAsync(destino, conteudo, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+        Alert.alert("Sucesso", "Documento guardado na pasta que escolheu.");
+        return;
+      }
 
       // Verificar permissões
       const {status} = await MediaLibrary.requestPermissionsAsync();
