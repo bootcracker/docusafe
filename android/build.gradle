@@ -35,3 +35,11 @@ allprojects {
 
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
+
+// Google Play: as bibliotecas nativas compiladas a partir do codigo (ex.: react-native-screens)
+// tem de suportar paginas de memoria de 16 KB. Com o NDK r27 isto liga-se por este argumento.
+subprojects { p ->
+    p.plugins.withId("com.android.library") {
+        p.android.defaultConfig.externalNativeBuild.cmake.arguments "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+    }
+}
