@@ -10,3 +10,7 @@ client_secret_*.json
 
 # Expo (local)
 .expo/
+
+# Saidas de compilacao e envio as lojas (13/11/2026): arquivos Xcode e registos ficam so no Mac
+*.xcarchive/
+distribuicao/**/*.log
