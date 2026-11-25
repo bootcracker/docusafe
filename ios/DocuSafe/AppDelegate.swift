@@ -64,7 +64,8 @@ class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {
 #if DEBUG
     return RCTBundleURLProvider.sharedSettings().jsBundleURL(forBundleRoot: ".expo/.virtual-metro-entry")
 #else
-    return Bundle.main.url(forResource: "main", withExtension: "jsbundle")
+    // Atualizacoes sem loja: o bundle descarregado (MayongiAtualizacao.swift), se houver; senao, o que veio da loja.
+    return MayongiAtualizacao.urlBundle() ?? Bundle.main.url(forResource: "main", withExtension: "jsbundle")
 #endif
   }
 }

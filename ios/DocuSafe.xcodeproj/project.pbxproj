@@ -18,6 +18,8 @@
 		BE9912E14D854C6387FA8D66 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 45F80437D1AD4F7894B0DEC4 /* Poppins-Regular.ttf */; };
 		C40EB18C7648F06BBC8DD1FC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5B1C94E3D61D69D156066696 /* PrivacyInfo.xcprivacy */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
+		A7C0FFEE2ED5000100000001 /* MayongiAtualizacao.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C0FFEE2ED5000100000002 /* MayongiAtualizacao.swift */; };
+		A7C0FFEE2ED5000100000003 /* MayongiAtualizacao.m in Sources */ = {isa = PBXBuildFile; fileRef = A7C0FFEE2ED5000100000004 /* MayongiAtualizacao.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +39,8 @@
 		D3EB89D11941414D9A6FE580 /* Poppins-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = undefined; includeInIndex = 0; lastKnownFileType = unknown; name = "Poppins-Medium.ttf"; path = "../assets/fonts/Poppins-Medium.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = DocuSafe/AppDelegate.swift; sourceTree = "<group>"; };
+		A7C0FFEE2ED5000100000002 /* MayongiAtualizacao.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MayongiAtualizacao.swift; path = DocuSafe/MayongiAtualizacao.swift; sourceTree = "<group>"; };
+		A7C0FFEE2ED5000100000004 /* MayongiAtualizacao.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = MayongiAtualizacao.m; path = DocuSafe/MayongiAtualizacao.m; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* DocuSafe-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "DocuSafe-Bridging-Header.h"; path = "DocuSafe/DocuSafe-Bridging-Header.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -66,6 +70,8 @@
 			isa = PBXGroup;
 			children = (
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
+				A7C0FFEE2ED5000100000002 /* MayongiAtualizacao.swift */,
+				A7C0FFEE2ED5000100000004 /* MayongiAtualizacao.m */,
 				F11748442D0722820044C1D9 /* DocuSafe-Bridging-Header.h */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -352,6 +358,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
+				A7C0FFEE2ED5000100000001 /* MayongiAtualizacao.swift in Sources */,
+				A7C0FFEE2ED5000100000003 /* MayongiAtualizacao.m in Sources */,
 				361ECEF6ABA1F6A62A211C7F /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

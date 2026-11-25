@@ -81,5 +81,9 @@
 	<string>Dark</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>MayongiNativa</key>
+	<integer>1</integer>
+	<key>MayongiApp</key>
+	<string>docusafe</string>
 </dict>
 </plist>

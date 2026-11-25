@@ -26,8 +26,13 @@ class MainApplication : Application(), ReactApplication {
             val packages = PackageList(this).packages
             // Packages that cannot be autolinked yet can be added manually here, for example:
             // packages.add(MyReactNativePackage())
+            packages.add(MayongiAtualizacaoPackage()) // atualizacoes sem loja
             return packages
           }
+
+          // Atualizacoes sem loja: o bundle descarregado (MayongiAtualizacao.kt), se houver; null = o que veio da loja.
+          override fun getJSBundleFile(): String? =
+              if (BuildConfig.DEBUG) null else Atualizacoes.ficheiroBundle(this@MainApplication)
 
           override fun getJSMainModuleName(): String = ".expo/.virtual-metro-entry"
 
