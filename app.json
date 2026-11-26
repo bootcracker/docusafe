@@ -2,7 +2,7 @@
   "expo": {
     "name": "DocuSafe",
     "slug": "docusafe-app",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icons/icon.png",
     "userInterfaceStyle": "dark",
@@ -17,7 +17,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "ao.mayongi.docusafe",
-      "buildNumber": "4",
+      "buildNumber": "6",
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -43,7 +43,7 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "package": "ao.mayongi.docusafe",
-      "versionCode": 4,
+      "versionCode": 6,
       "edgeToEdgeEnabled": true
     },
     "web": {

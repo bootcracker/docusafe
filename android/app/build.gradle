@@ -92,8 +92,8 @@ android {
         applicationId 'ao.mayongi.docusafe'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "1.0.0"
+        versionCode 6
+        versionName "1.0.1"
         // Atualizacoes sem loja (MayongiAtualizacao.kt): a nativa sobe so quando o nativo muda (bibliotecas nativas,
         // permissoes, React Native) e tem de ser igual a MayongiNativa do iOS; a app escolhe a chave e o canal ?app=.
         buildConfigField "int", "MAYONGI_NATIVA", "1"
